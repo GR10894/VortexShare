@@ -1,0 +1,638 @@
+/* ================================================================
+   QRVX — style.css
+   Cyberpunk / Hard Sci-Fi dark theme
+   ================================================================ */
+
+/* ── CSS Custom Properties ──────────────────────────────────────── */
+:root {
+  --void:      #050508;
+  --panel:     #0a0b14;
+  --glass-bg:  rgba(10, 11, 20, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --cyan:      #00f5ff;
+  --magenta:   #ff00aa;
+  --amber:     #ffaa00;
+  --lime:      #aaff00;
+  --text-dim:  rgba(255,255,255,0.4);
+
+  /* Glow levels */
+  --glow-cyan:    0 0 20px rgba(0,245,255,0.25), 0 0 60px rgba(0,245,255,0.08);
+  --glow-magenta: 0 0 20px rgba(255,0,170,0.25), 0 0 60px rgba(255,0,170,0.08);
+  --glow-amber:   0 0 20px rgba(255,170,0,0.25),  0 0 60px rgba(255,170,0,0.08);
+}
+
+/* ── Base ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--void);
+  font-family: 'Syne', sans-serif;
+  color: #ffffff;
+  overflow-x: hidden;
+  cursor: none; /* replaced by custom cursor */
+}
+
+/* hide default cursor only on pointer devices */
+@media (hover: none) {
+  body { cursor: auto; }
+  #cursor-dot, #cursor-ring { display: none; }
+}
+
+/* ── Three.js canvas ────────────────────────────────────────────── */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Grain overlay ──────────────────────────────────────────────── */
+#grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: overlay;
+}
+
+/* All sections sit above the canvas & grain */
+section, nav, footer, #toast {
+  position: relative;
+  z-index: 10;
+}
+
+/* ── Custom cursor ──────────────────────────────────────────────── */
+#cursor-dot {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+
+#cursor-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(0, 245, 255, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.15s ease, height 0.15s ease, border-color 0.2s ease, transform 0.08s linear;
+}
+
+body.cursor-hover #cursor-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--magenta);
+}
+
+body.cursor-hover #cursor-ring {
+  width: 52px;
+  height: 52px;
+  border-color: rgba(255, 0, 170, 0.6);
+}
+
+/* ── Glassmorphism card ─────────────────────────────────────────── */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 4px 32px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* ── Navbar ─────────────────────────────────────────────────────── */
+#navbar {
+  background: rgba(5, 5, 8, 0);
+  transition: background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease;
+  border-bottom: 1px solid transparent;
+}
+
+#navbar.scrolled {
+  background: rgba(5, 5, 8, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(255,255,255,0.05);
+}
+
+/* ── Logo hex ────────────────────────────────────────────────────── */
+.logo-hex {
+  width: 100%;
+  height: 100%;
+  background: var(--cyan);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  opacity: 0.8;
+  animation: hexPulse 3s ease-in-out infinite;
+}
+
+.logo-hex-sm {
+  width: 24px;
+  height: 24px;
+  background: var(--cyan);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  opacity: 0.6;
+}
+
+@keyframes hexPulse {
+  0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 6px var(--cyan)); }
+  50%       { opacity: 1;   filter: drop-shadow(0 0 14px var(--cyan)); }
+}
+
+/* ── Mobile menu ─────────────────────────────────────────────────── */
+#mobile-menu.open {
+  transform: translateY(0);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--cyan) 0%, #0088cc 100%);
+  color: #000;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 0 rgba(0,245,255,0);
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--glow-cyan);
+}
+
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  transition: all 0.3s ease;
+}
+
+.btn-ghost:hover {
+  border-color: rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.06);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.65);
+  transition: all 0.25s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.18);
+  color: #fff;
+}
+
+/* Generate button — cyan when enabled */
+.btn-generate {
+  background: linear-gradient(135deg, rgba(0,245,255,0.12) 0%, rgba(0,136,204,0.08) 100%);
+  border: 1px solid rgba(0,245,255,0.2);
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+}
+
+.btn-generate:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(0,245,255,0.22) 0%, rgba(0,136,204,0.15) 100%);
+  border-color: rgba(0,245,255,0.5);
+  box-shadow: var(--glow-cyan);
+  transform: translateY(-1px);
+}
+
+.btn-generate:not(:disabled):active { transform: translateY(0); }
+
+/* Scan button — amber accent */
+.btn-scan {
+  background: linear-gradient(135deg, rgba(255,170,0,0.12) 0%, rgba(255,100,0,0.08) 100%);
+  border: 1px solid rgba(255,170,0,0.25);
+  color: var(--amber);
+  transition: all 0.3s ease;
+}
+
+.btn-scan:hover {
+  background: linear-gradient(135deg, rgba(255,170,0,0.22) 0%, rgba(255,100,0,0.15) 100%);
+  border-color: rgba(255,170,0,0.5);
+  box-shadow: var(--glow-amber);
+  transform: translateY(-1px);
+}
+
+/* ── Gradient text utilities ─────────────────────────────────────── */
+.text-gradient-cyan {
+  background: linear-gradient(90deg, var(--cyan) 0%, #00aaff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-magenta {
+  background: linear-gradient(90deg, var(--magenta) 0%, #cc00ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-amber {
+  background: linear-gradient(90deg, var(--amber) 0%, #ff6600 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Hero section ────────────────────────────────────────────────── */
+#hero {
+  min-height: 100svh; /* safe viewport height for mobile */
+}
+
+.hero-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, 90vw);
+  height: min(600px, 90vw);
+  border-radius: 50%;
+  background: radial-gradient(circle at center,
+    rgba(0, 245, 255, 0.06) 0%,
+    rgba(255, 0, 170, 0.04) 40%,
+    transparent 70%
+  );
+  filter: blur(40px);
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%       { transform: translate(-50%, -52%) scale(1.05); }
+}
+
+/* Scroll indicator */
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+  animation: scrollLineDrop 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollLineDrop {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  40%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  60%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* Stat chips */
+.stat-chip {
+  position: absolute;
+  top: 50%;
+  glass-card;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(10, 11, 20, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.stat-chip-left  { left: 4%; transform: translateY(-40%) rotate(-3deg); }
+.stat-chip-right { right: 4%; transform: translateY(60%) rotate(2deg); }
+
+/* ── Tab bar ─────────────────────────────────────────────────────── */
+.tab-btn {
+  color: rgba(255,255,255,0.35);
+  position: relative;
+}
+
+.tab-btn.active {
+  background: rgba(0, 245, 255, 0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(0,245,255,0.2);
+}
+
+/* ── Drop zones ──────────────────────────────────────────────────── */
+.drop-zone {
+  transition: all 0.3s ease;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--cyan);
+  background: rgba(0,245,255,0.06);
+  box-shadow: inset 0 0 30px rgba(0,245,255,0.05);
+}
+
+/* ── QR Code output ──────────────────────────────────────────────── */
+.qr-output-wrapper {
+  width: 208px;
+  height: 208px;
+}
+
+@media (min-width: 768px) {
+  .qr-output-wrapper { width: 256px; height: 256px; }
+}
+
+/* Force the QR canvas/table to fill its container */
+#qr-canvas-container canvas,
+#qr-canvas-container table {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* QR canvas dark theme override */
+#qr-canvas-container {
+  background: #ffffff;
+  padding: 12px;
+}
+
+/* Neon glow around the QR */
+.qr-glow {
+  box-shadow:
+    0 0 0 1px rgba(0,245,255,0.2),
+    0 0 30px rgba(0,245,255,0.15),
+    0 0 80px rgba(0,245,255,0.06);
+  animation: qrGlowPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes qrGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(0,245,255,0.2), 0 0 30px rgba(0,245,255,0.15), 0 0 80px rgba(0,245,255,0.06); }
+  50%       { box-shadow: 0 0 0 1px rgba(0,245,255,0.4), 0 0 40px rgba(0,245,255,0.25), 0 0 100px rgba(0,245,255,0.12); }
+}
+
+/* Corner decorations on QR */
+.qr-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--cyan);
+  border-style: solid;
+}
+
+.qr-corner-tl { top: -6px; left: -6px; border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+.qr-corner-tr { top: -6px; right: -6px; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+.qr-corner-bl { bottom: -6px; left: -6px; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+.qr-corner-br { bottom: -6px; right: -6px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+/* QR placeholder corner decoration */
+.qr-corner-decoration {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* ── Scanner ─────────────────────────────────────────────────────── */
+#qr-reader {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Override html5-qrcode internal styles */
+#qr-reader video {
+  width: 100% !important;
+  border-radius: 12px;
+}
+
+#qr-reader__scan_region {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+#qr-reader__dashboard {
+  display: none !important; /* hide the default html5-qrcode controls; we use custom UI */
+}
+
+/* Animated scan line */
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  animation: scanSweep 2s linear infinite;
+  box-shadow: 0 0 12px var(--amber), 0 0 30px rgba(255,170,0,0.4);
+  z-index: 5;
+  pointer-events: none;
+}
+
+@keyframes scanSweep {
+  0%   { top: 0%; opacity: 1; }
+  49%  { opacity: 1; }
+  50%  { top: 100%; opacity: 0; }
+  51%  { opacity: 0; top: 0%; }
+  52%  { opacity: 1; }
+  100% { top: 100%; opacity: 1; }
+}
+
+/* Scanner corner brackets */
+.scan-bracket {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  z-index: 6;
+  border-color: var(--amber);
+  border-style: solid;
+}
+
+.scan-bracket-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-radius: 2px 0 0 0; }
+.scan-bracket-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-radius: 0 2px 0 0; }
+.scan-bracket-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-radius: 0 0 0 2px; }
+.scan-bracket-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-radius: 0 0 2px 0; }
+
+/* ── Features section bg accent ──────────────────────────────────── */
+.features-bg-accent {
+  position: absolute;
+  top: 20%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,0,170,0.05) 0%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+/* ── Feature cards hover ─────────────────────────────────────────── */
+.feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.12);
+}
+
+/* ── Step cards ──────────────────────────────────────────────────── */
+.step-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.step-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,245,255,0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.step-card:hover::before { opacity: 1; }
+.step-card:hover { transform: translateY(-4px); }
+
+/* ── Toast notification ──────────────────────────────────────────── */
+#toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Progress bar ────────────────────────────────────────────────── */
+.progress-bar-track {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+  animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,245,255,0.4); }
+
+/* ── Text selection ──────────────────────────────────────────────── */
+::selection {
+  background: rgba(0,245,255,0.25);
+  color: #fff;
+}
+
+/* ── Focus styles (accessibility) ────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Responsive tweaks ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .stat-chip { display: none !important; }
+
+  .qr-output-wrapper,
+  #qr-canvas-container {
+    width: 180px !important;
+    height: 180px !important;
+  }
+
+  #qr-placeholder {
+    width: 180px !important;
+    height: 180px !important;
+  }
+}
+
+/* ── Utility: hide ───────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* ── Animation: fade in up (used by GSAP) ────────────────────────── */
+.gsap-from-bottom {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.gsap-from-left {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+.gsap-from-right {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+/* ── QR status states ────────────────────────────────────────────── */
+.status-idle    { color: rgba(255,255,255,0.25); }
+.status-loading { color: var(--amber); }
+.status-ready   { color: var(--lime); }
+.status-error   { color: #ff4444; }
+
+/* ── File type badge ─────────────────────────────────────────────── */
+.file-type-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 0.05em;
+  background: rgba(255,0,170,0.1);
+  border: 1px solid rgba(255,0,170,0.2);
+  color: var(--magenta);
+}
+
+/* ── Textarea custom ─────────────────────────────────────────────── */
+textarea {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,245,255,0.15) transparent;
+}
+
+/* ── QR actions row ──────────────────────────────────────────────── */
+#qr-actions {
+  display: flex; /* override hidden when shown */
+}
